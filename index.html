@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Highstride</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #1a0b3b;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: white;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(20, 8, 48, 0.85);
+      gap: 16px;
+    }
+    .hidden {
+      display: none;
+    }
+    h1 {
+      font-size: 48px;
+      margin: 0;
+      letter-spacing: 3px;
+      color: #a8ff60;
+      text-shadow: 0 0 15px rgba(168, 255, 96, 0.6);
+    }
+    button {
+      padding: 14px 36px;
+      font-size: 20px;
+      font-weight: bold;
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      background: #3d1c8c;
+      color: white;
+      cursor: pointer;
+      min-width: 240px;
+      transition: transform 0.1s, background 0.15s;
+    }
+    button:hover {
+      background: #572bc4;
+      transform: scale(1.05);
+    }
+    #hud {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+    }
+    #leaderboardList {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      width: 300px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+    }
+    #leaderboardList li {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 18px;
+    }
+    #leaderboardList li:last-child {
+      border-bottom: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="myCanvas"></canvas>
+
+  <div id="hud" class="hidden">Score: <span id="scoreVal">0</span></div>
+
+  <div id="mainMenu" class="overlay">
+    <h1>HIGHSTRIDE</h1>
+    <button id="playBtn">Play</button>
+    <button id="leaderboardBtn">Global Leaderboard</button>
+  </div>
+
+  <div id="leaderboardMenu" class="overlay hidden">
+    <h1>WORLD BEST SCORES</h1>
+    <ul id="leaderboardList"></ul>
+    <button id="backBtn">Back</button>
+  </div>
+
+  <div id="gameOverMenu" class="overlay hidden">
+    <h1>GAME OVER</h1>
+    <div style="font-size: 26px;">Score: <span id="finalScore">0</span></div>
+    <button id="retryBtn">Play Again</button>
+    <button id="menuBtn">Main Menu</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
