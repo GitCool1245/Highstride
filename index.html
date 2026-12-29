@@ -1,110 +1,181 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Highstride</title>
-  <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: #1a0b3b;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      color: white;
-      user-select: none;
-    }
-    canvas {
-      display: block;
-    }
-    .overlay {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: rgba(20, 8, 48, 0.85);
-      gap: 16px;
-    }
-    .hidden {
-      display: none;
-    }
-    h1 {
-      font-size: 48px;
-      margin: 0;
-      letter-spacing: 3px;
-      color: #a8ff60;
-      text-shadow: 0 0 15px rgba(168, 255, 96, 0.6);
-    }
-    button {
-      padding: 14px 36px;
-      font-size: 20px;
-      font-weight: bold;
-      border: 2px solid #ffffff;
-      border-radius: 8px;
-      background: #3d1c8c;
-      color: white;
-      cursor: pointer;
-      min-width: 240px;
-      transition: transform 0.1s, background 0.15s;
-    }
-    button:hover {
-      background: #572bc4;
-      transform: scale(1.05);
-    }
-    #hud {
-      position: fixed;
-      top: 16px;
-      left: 20px;
-      font-size: 28px;
-      font-weight: bold;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
-    }
-    #leaderboardList {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      width: 300px;
-      background: rgba(0, 0, 0, 0.45);
-      border: 2px solid #ffffff;
-      border-radius: 8px;
-    }
-    #leaderboardList li {
-      display: flex;
-      justify-content: space-between;
-      padding: 10px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-      font-size: 18px;
-    }
-    #leaderboardList li:last-child {
-      border-bottom: none;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Highstride</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+body{margin:0;overflow:hidden;background:#0077c2;font-family:'Segoe UI',sans-serif;color:#fff;user-select:none}
+canvas{display:block}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:10;background:linear-gradient(#0058c4,#002e7a)}
+#mainMenu{background:transparent;justify-content:space-between;padding:46px 0 32px;box-sizing:border-box}
+.hidden{display:none!important}
+.gd-title{font-family:'Press Start 2P',monospace;font-size:clamp(28px,5.5vw,60px);margin:0;background:linear-gradient(#e5ff38,#8eff1e 45%,#2bbf00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #000;filter:drop-shadow(0 6px 0 rgba(0,0,0,.65));text-align:center}
+.menu-center,.menu-bottom,.creator-grid,.search-bar,.color-row,.ed-top-group,.ed-palette-grid,.ed-delete-row{display:flex;align-items:center;justify-content:center;gap:16px}
+.menu-center{gap:clamp(20px,5vw,54px)}
+.gd-btn{border:none;background:0;cursor:pointer;padding:0;transition:transform .1s}
+.gd-btn:hover,.gd-circle:hover,.back-corner:hover,.creator-tile:hover,.action-btn:hover,.mini-btn:hover,.ed-circle:hover,.icon-slot:hover{transform:scale(1.07)}
+.gd-cross{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 6px 0 rgba(0,0,0,.5))}
+.gd-cross.small{width:100px;height:100px}
+.corner{position:absolute;width:44px;height:44px;background:linear-gradient(#2ef5e6,#00b8d4);border:4px solid #000;box-sizing:border-box;border-radius:6px}
+.small .corner{width:30px;height:30px;border-width:3px}
+.tl{top:10px;left:10px}.tr{top:10px;right:10px}.bl{bottom:10px;left:10px}.br{bottom:10px;right:10px}
+.bar-h,.bar-v{position:absolute;background:linear-gradient(#d8ff2e,#7ee800 55%,#3aa800);border:4px solid #000;box-sizing:border-box;border-radius:8px}
+.small .bar-h,.small .bar-v{border-width:3px}
+.bar-h{width:150px;height:68px}.bar-v{width:68px;height:150px}
+.small .bar-h{width:100px;height:46px}.small .bar-v{width:46px;height:100px}
+.inner-fill{position:absolute;width:60px;height:60px;background:linear-gradient(#b8ff1a,#5fd400);z-index:2;display:flex;align-items:center;justify-content:center}
+.small .inner-fill{width:40px;height:40px}
+.play-tri{width:0;height:0;border-top:26px solid transparent;border-bottom:26px solid transparent;border-left:44px solid #ffd400;margin-left:8px;filter:drop-shadow(2px 2px 0 #000) drop-shadow(-2px -2px 0 #000)}
+.icon-face{width:36px;height:36px;background:linear-gradient(#ffe44d,#fa0);border:3px solid #000;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.eyes{display:flex;gap:7px}.eye{width:7px;height:7px;background:#000}.mouth{width:20px;height:6px;background:#000}
+.icon-tools{font-size:30px;color:#ffd400;-webkit-text-stroke:2px #000}
+.gd-circle,.back-corner,.ed-circle{border-radius:50%;background:linear-gradient(#c8ff28,#44b800);border:3px solid #fff;box-shadow:0 0 0 3px #000,0 4px 0 rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700}
+.gd-circle{width:66px;height:66px;font-size:28px;color:#ffd400;text-shadow:0 2px 0 #000}
+.back-corner{position:fixed;top:16px;left:16px;width:50px;height:50px;color:#000;font-size:24px;z-index:25}
+.creator-tile{width:180px;height:180px;border-radius:14px;background:linear-gradient(#b8ff1a,#6be000 60%,#3aa800);border:5px solid #000;box-shadow:0 0 0 4px #fff,0 8px 0 rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+.tile-icon{font-size:64px}.tile-label{font-family:'Press Start 2P',monospace;font-size:17px;color:#fff;-webkit-text-stroke:2px #000}
+.gd-frame{width:min(820px,92vw);height:min(540px,78vh);display:flex;flex-direction:column;border:4px solid #000;border-radius:12px;box-shadow:0 0 0 4px #fff,0 10px 0 rgba(0,0,0,.55);overflow:hidden;background:#9f6036}
+.gd-ftop,.gd-fbot{display:flex;border-bottom:4px solid #000;height:50px}
+.gd-fbot{border-bottom:0;border-top:4px solid #000;height:26px}
+.fc{width:50px;background:linear-gradient(#30f7ea,#00b8c9);border-right:4px solid #000;flex-shrink:0}
+.fc.r{border-right:0;border-left:4px solid #000}
+.fh{flex:1;background:linear-gradient(#c4ff2a,#5cd400);display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;font-size:clamp(14px,2.5vw,22px);-webkit-text-stroke:2px #000}
+.gd-fbody{flex:1;display:flex;min-height:0}
+.fs{width:22px;background:linear-gradient(90deg,#b5ff26,#50b800);border-right:4px solid #000;flex-shrink:0}
+.fs.r{border-right:0;border-left:4px solid #000}
+.fi{flex:1;background:linear-gradient(#a86b3e,#874e26);display:flex;flex-direction:column;padding:12px;gap:10px;overflow:hidden}
+.search-bar input{flex:1;padding:10px;font-size:15px;font-weight:700;border:3px solid #000;border-radius:8px;background:#4f2c12;color:#fff;outline:0}
+.level-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.level-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(66,36,14,.85);border:3px solid #000;border-radius:8px}
+.level-name{font-size:18px;font-weight:700}.level-meta{font-size:12px;color:#ffd88a}
+.mini-btn,.action-btn{padding:8px 14px;font-size:13px;font-weight:700;border:3px solid #000;border-radius:8px;background:linear-gradient(#b8ff1a,#44b800);color:#0b2400;cursor:pointer;white-space:nowrap}
+.action-btn{padding:12px 32px;font-size:18px;min-width:220px;border-color:#fff;box-shadow:0 0 0 3px #000}
+.cyan{background:linear-gradient(#4df7ff,#0099c9);color:#002333}
+.red{background:linear-gradient(#ff7a7a,#c91818);color:#fff}
+.icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(440px,88vw)}
+.icon-slot{aspect-ratio:1;border:4px solid #000;border-radius:10px;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-slot.selected{background:rgba(141,255,59,.35);box-shadow:0 0 0 4px #fff}
+.color-row input{width:44px;height:32px;border:3px solid #000;border-radius:6px;background:0;cursor:pointer;padding:0}
+#editorTopBar{position:fixed;top:10px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;z-index:25;pointer-events:none}
+#editorTopBar>*{pointer-events:auto}
+.ed-circle{width:42px;height:42px;color:#0b2400;font-size:18px}
+.ed-circle.gray{background:linear-gradient(#7a8fa8,#3d4d61);color:#eef}
+#edSlider{width:150px;accent-color:#8dff3b}
+#levelNameInput{padding:6px 10px;font-size:13px;font-weight:700;border:3px solid #000;border-radius:8px;width:120px;background:rgba(10,20,48,.88);color:#fff}
+#editorLeftBar{position:fixed;top:68px;left:12px;display:flex;flex-direction:column;gap:8px;z-index:25}
+#editorRightBar{position:fixed;top:68px;right:12px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:25}
+.ed-rgrid{display:grid;grid-template-columns:repeat(3,50px);gap:5px}
+.ed-sq{height:40px;border:3px solid #000;border-radius:6px;background:linear-gradient(#5d7ea6,#334a66);color:#fff;font-size:9px;font-weight:700;cursor:pointer;padding:2px}
+.ed-sq.p{background:linear-gradient(#a864d9,#683099)}.ed-sq.t{background:linear-gradient(#3fd4c7,#1d7f78)}.ed-sq.g{background:linear-gradient(#b8ff1a,#44b800);color:#0b2400}
+.ed-lrow{display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);border:2px solid #000;border-radius:8px;padding:3px 8px;font-weight:700}
+.ed-larr{width:24px;height:24px;border:2px solid #000;border-radius:5px;background:linear-gradient(#ff7de8,#b82da3);color:#fff;cursor:pointer}
+#editorBottomDock{position:fixed;bottom:0;left:0;right:0;height:124px;background:linear-gradient(#0b1b3d,#050d21);border-top:4px solid #000;display:flex;padding:8px;box-sizing:border-box;gap:8px;z-index:25}
+.ed-mcol{display:flex;flex-direction:column;width:96px;gap:4px;flex-shrink:0}
+.ed-tab{flex:1;border:3px solid #000;border-radius:8px;background:linear-gradient(#b8ff1a,#48b800);color:#fff;-webkit-text-stroke:1.5px #000;font-family:'Press Start 2P',monospace;font-size:10px;cursor:pointer}
+.ed-tab.active,.ed-obj.active,.ed-tog.active{background:linear-gradient(#52f7ff,#00a3c4);box-shadow:0 0 0 2px #fff inset}
+.ed-center{flex:1;background:rgba(0,0,0,.35);border:3px solid #000;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow-x:auto}
+.ed-obj{width:64px;height:64px;border:3px solid #000;border-radius:8px;background:linear-gradient(#3c5475,#23334a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;font-size:10px;font-weight:700;cursor:pointer}
+.ed-egrid{display:grid;grid-template-columns:repeat(6,44px);gap:5px}
+.ed-mv{height:30px;border:2px solid #000;border-radius:6px;background:linear-gradient(#b8ff1a,#48b800);color:#0b2400;font-weight:700;cursor:pointer}
+.ed-del{min-width:90px;height:66px;border:3px solid #000;border-radius:8px;background:linear-gradient(#7d8da3,#445061);color:#fff;font-size:11px;font-weight:700;cursor:pointer}
+.ed-del.red{background:linear-gradient(#ff7a7a,#c91818)}
+.ed-tgrid{display:grid;grid-template-columns:repeat(2,70px);gap:5px;flex-shrink:0}
+.ed-tog{border:3px solid #000;border-radius:8px;background:linear-gradient(#b8ff1a,#48b800);color:#0b2400;font-size:10px;font-weight:700;cursor:pointer}
+#editorStatus{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);border:2px solid #fff;border-radius:8px;padding:4px 12px;font-size:12px;font-weight:700;z-index:25;pointer-events:none}
+#hud{position:fixed;top:16px;left:20px;font-family:'Press Start 2P',monospace;font-size:20px;color:#d8ff2e;-webkit-text-stroke:2px #000;z-index:15}
+#quitPlayBtn{position:fixed;top:14px;right:18px;z-index:15}
+#leaderboardList{list-style:none;padding:0;margin:0;width:300px;background:rgba(0,0,0,.55);border:3px solid #fff;border-radius:10px}
+#leaderboardList li{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.18);font-weight:700}
+</style>
 </head>
 <body>
-  <canvas id="myCanvas"></canvas>
+<canvas id="myCanvas"></canvas>
+<div id="hud" class="hidden">SCORE: <span id="scoreVal">0</span></div>
+<button id="quitPlayBtn" class="mini-btn red hidden">Exit</button>
 
-  <div id="hud" class="hidden">Score: <span id="scoreVal">0</span></div>
-
-  <div id="mainMenu" class="overlay">
-    <h1>HIGHSTRIDE</h1>
-    <button id="playBtn">Play</button>
-    <button id="leaderboardBtn">Global Leaderboard</button>
+<div id="mainMenu" class="overlay">
+  <h1 class="gd-title">HIGHSTRIDE</h1>
+  <div class="menu-center">
+    <button id="iconBtn" class="gd-btn"><div class="gd-cross small"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="bar-h"></div><div class="bar-v"></div><div class="inner-fill"><div class="icon-face"><div class="eyes"><div class="eye"></div><div class="eye"></div></div><div class="mouth"></div></div></div></div></button>
+    <button id="playBtn" class="gd-btn"><div class="gd-cross"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="bar-h"></div><div class="bar-v"></div><div class="inner-fill"><div class="play-tri"></div></div></div></button>
+    <button id="creatorBtn" class="gd-btn"><div class="gd-cross small"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div><div class="bar-h"></div><div class="bar-v"></div><div class="inner-fill"><div class="icon-tools">🔧</div></div></div></button>
   </div>
-
-  <div id="leaderboardMenu" class="overlay hidden">
-    <h1>WORLD BEST SCORES</h1>
-    <ul id="leaderboardList"></ul>
-    <button id="backBtn">Back</button>
+  <div class="menu-bottom">
+    <button id="leaderboardBtn" class="gd-circle">🏆</button>
+    <button id="settingsBtn" class="gd-circle">⚙</button>
+    <button id="statsBtn" class="gd-circle">📊</button>
   </div>
+</div>
 
-  <div id="gameOverMenu" class="overlay hidden">
-    <h1>GAME OVER</h1>
-    <div style="font-size: 26px;">Score: <span id="finalScore">0</span></div>
-    <button id="retryBtn">Play Again</button>
-    <button id="menuBtn">Main Menu</button>
+<div id="iconMenu" class="overlay hidden">
+  <button id="iconBackBtn" class="back-corner">←</button>
+  <h1 class="gd-title" style="font-size:30px">ICON KIT</h1>
+  <canvas id="iconPreview" width="96" height="96" style="border:4px solid #000;border-radius:12px;background:rgba(0,0,0,.35)"></canvas>
+  <div id="iconGrid" class="icon-grid"></div>
+  <div class="color-row"><label>Primary <input type="color" id="primaryColorPicker" value="#8dff3b"></label><label>Secondary <input type="color" id="secondaryColorPicker" value="#00e5ff"></label></div>
+</div>
+
+<div id="creatorHub" class="overlay hidden">
+  <button id="creatorBackBtn" class="back-corner">←</button>
+  <h1 class="gd-title" style="font-size:34px">CREATOR</h1>
+  <div class="creator-grid">
+    <button id="openCreateBtn" class="creator-tile"><div class="tile-icon">🔧</div><div class="tile-label">CREATE</div></button>
+    <button id="openSearchBtn" class="creator-tile"><div class="tile-icon">🔍</div><div class="tile-label">SEARCH</div></button>
   </div>
+</div>
 
-  <script src="script.js"></script>
+<div id="searchMenu" class="overlay hidden">
+  <button id="searchBackBtn" class="back-corner">←</button>
+  <div class="gd-frame">
+    <div class="gd-ftop"><div class="fc"></div><div class="fh">ONLINE LEVELS</div><div class="fc r"></div></div>
+    <div class="gd-fbody"><div class="fs"></div><div class="fi">
+      <div class="search-bar"><input id="levelSearchInput" placeholder="Search levels (blank = all)..."><button id="levelSearchBtn" class="mini-btn cyan">Search</button></div>
+      <div id="onlineLevelList" class="level-list"></div>
+    </div><div class="fs r"></div></div>
+    <div class="gd-fbot"><div class="fc"></div><div class="fh"></div><div class="fc r"></div></div>
+  </div>
+</div>
+
+<div id="editorTopBar" class="hidden">
+  <div class="ed-top-group"><button id="edUndoBtn" class="ed-circle">↶</button><button id="edRedoBtn" class="ed-circle">↷</button><button id="edTrashSelBtn" class="ed-circle gray">🗑</button></div>
+  <div class="ed-top-group"><input type="range" id="edSlider" min="0" max="2000" value="0"><input id="levelNameInput" value="My Level" maxlength="24"><button id="editorShareBtn" class="mini-btn">Share</button></div>
+  <div class="ed-top-group"><button id="editorTestTopBtn" class="ed-circle">▶</button><button id="editorBackBtn" class="ed-circle gray">✖</button></div>
+</div>
+<div id="editorStatus" class="hidden">WASD / Arrows to pan camera</div>
+<div id="editorLeftBar" class="hidden"><button id="edPlaytestLeftBtn" class="ed-circle">▶</button><button id="edZoomInBtn" class="ed-circle">+</button><button id="edZoomOutBtn" class="ed-circle">-</button></div>
+<div id="editorRightBar" class="hidden">
+  <div class="ed-rgrid">
+    <button id="edCopyBtn" class="ed-sq p">COPY</button><button id="edPasteBtn" class="ed-sq t">PASTE</button><button id="edDupBtn" class="ed-sq">COPY+<br>PASTE</button>
+    <button id="edEditObjBtn" class="ed-sq t">EDIT<br>OBJ</button><button id="edEditGrpBtn" class="ed-sq">EDIT<br>GRP</button><button id="edDeselectBtn" class="ed-sq g">DE-<br>SEL</button>
+  </div>
+  <div class="ed-lrow"><button id="edLayerPrev" class="ed-larr">◀</button><span id="edLayerLabel">0</span><button id="edLayerNext" class="ed-larr">▶</button></div>
+</div>
+<div id="editorBottomDock" class="hidden">
+  <div class="ed-mcol"><button id="tabBuild" class="ed-tab active">BUILD</button><button id="tabEdit" class="ed-tab">EDIT</button><button id="tabDelete" class="ed-tab">DELETE</button></div>
+  <div class="ed-center">
+    <div id="panelBuild" class="ed-palette-grid">
+      <button id="toolBlock" class="ed-obj active"><div style="width:26px;height:26px;background:#1a0b3b;border:2px solid #fff"></div>Block</button>
+      <button id="toolPillar" class="ed-obj"><div style="width:18px;height:32px;background:#321469;border:2px solid #fff"></div>Pillar</button>
+      <button id="toolSpike" class="ed-obj"><div style="width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:24px solid #000"></div>Spike</button>
+      <button id="toolSpikeBlock" class="ed-obj"><div style="width:24px;height:24px;background:#082917;border:2px solid #18c964"></div>SpkBlk</button>
+    </div>
+    <div id="panelEdit" class="ed-egrid hidden">
+      <button id="mvUp" class="ed-mv">▲</button><button id="mvDown" class="ed-mv">▼</button><button id="mvLeft" class="ed-mv">◀</button><button id="mvRight" class="ed-mv">▶</button><button id="rotLeft" class="ed-mv">↺</button><button id="rotRight" class="ed-mv">↻</button>
+      <button id="mvUpSmall" class="ed-mv">↑</button><button id="mvDownSmall" class="ed-mv">↓</button><button id="mvLeftSmall" class="ed-mv">←</button><button id="mvRightSmall" class="ed-mv">→</button><button id="flipH" class="ed-mv">↔</button><button id="flipV" class="ed-mv">↕</button>
+    </div>
+    <div id="panelDelete" class="ed-delete-row hidden">
+      <button id="delSelectedBtn" class="ed-del">🗑<br>SEL</button><button id="editorClearBtn" class="ed-del red">🗑<br>ALL</button><button id="delStartPosBtn" class="ed-del">🚩<br>START</button>
+    </div>
+  </div>
+  <div class="ed-tgrid">
+    <button id="togSwipe" class="ed-tog">SWIPE</button><button id="togRotate" class="ed-tog">ROTATE</button><button id="togFreeMove" class="ed-tog">FREE<br>MOVE</button><button id="togSnap" class="ed-tog active">SNAP</button>
+  </div>
+</div>
+
+<div id="leaderboardMenu" class="overlay hidden"><button id="backBtn" class="back-corner">←</button><h1 class="gd-title" style="font-size:30px">WORLD BEST</h1><ul id="leaderboardList"></ul></div>
+<div id="gameOverMenu" class="overlay hidden"><h1 class="gd-title" style="font-size:38px">GAME OVER</h1><div style="font-size:24px;font-weight:700">Score: <span id="finalScore">0</span></div><button id="retryBtn" class="action-btn">Play Again</button><button id="menuBtn" class="action-btn">Main Menu</button></div>
+<script src="script.js"></script>
 </body>
 </html>
